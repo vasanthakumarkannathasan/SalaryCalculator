@@ -749,6 +749,10 @@ th {
   text-align: center;
 }
 
+.footer p + p {
+  margin-top: 6px;
+}
+
 /* ---------- Motion ---------- */
 @keyframes rise {
   from {

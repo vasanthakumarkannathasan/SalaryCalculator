@@ -2,7 +2,7 @@
   Starts the whole app in one go:
     Salary.Api  -> http://localhost:5001
     Tax.Api     -> http://localhost:5002
-    Gateway.Api -> http://localhost:5000  (also serves the React page)
+    Gateway.Api -> http://localhost:5000  (also serves the page, in the version that calls the services)
 
   Each service opens in its own window. Close those windows to stop the app.
 
@@ -25,7 +25,7 @@ Write-Host 'Building the .NET solution...' -ForegroundColor Cyan
 dotnet build "$root\SalaryCalculator.sln" --nologo -v quiet
 if ($LASTEXITCODE -ne 0) { Write-Host 'The .NET build failed.' -ForegroundColor Red; exit 1 }
 
-Write-Host 'Building the React page...' -ForegroundColor Cyan
+Write-Host 'Building the React page (the version that calls the C# gateway)...' -ForegroundColor Cyan
 Push-Location "$root\web"
 try {
     if (-not (Test-Path 'node_modules')) {
@@ -34,7 +34,7 @@ try {
     }
 
     # Vite warns about the "#" in a folder name such as "C# Practices". The build still works.
-    npm run build
+    npm run build:api
     if ($LASTEXITCODE -ne 0) { Write-Host 'The page build failed.' -ForegroundColor Red; exit 1 }
 }
 finally {

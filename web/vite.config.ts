@@ -1,10 +1,13 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// The page only talks to the gateway. During development /api is proxied to it,
-// and `npm run build` writes the page into the gateway's wwwroot so one URL serves everything.
-export default defineConfig({
+// `npm run build` makes a fully static page in web/dist: the calculation runs in the browser,
+// and the relative base lets it work from any address, such as https://<user>.github.io/SalaryCalculator/.
+// `npm run build:api` (mode "api") makes the version that calls the C# gateway, and writes it
+// into the gateway's wwwroot so the gateway can serve it.
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  base: './',
   server: {
     port: 5173,
     strictPort: true,
@@ -13,7 +16,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: '../src/Gateway.Api/wwwroot',
+    outDir: mode === 'api' ? '../src/Gateway.Api/wwwroot' : 'dist',
     emptyOutDir: true,
   },
-})
+}))

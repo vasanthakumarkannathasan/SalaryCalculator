@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { calculate } from './api'
+import { calculate, usesGateway } from './calculator'
 import { CtcForm } from './components/CtcForm'
 import { HowItWorks } from './components/HowItWorks'
 import { Results } from './components/Results'
@@ -69,6 +69,7 @@ export default function App() {
             <span className="tag">India</span>
             <span className="tag">New tax regime · FY 2026-27</span>
             <span className="tag">Fixed pay only</span>
+            {!usesGateway && <span className="tag">Runs in your browser</span>}
           </div>
         </div>
       </header>
@@ -91,8 +92,11 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        Estimates for a full year with the same pay each month, no Professional Tax and no other income. Payroll
-        rounding can differ by a few rupees.
+        {!usesGateway && <p>Everything is calculated in your browser. Nothing you type is sent anywhere.</p>}
+        <p>
+          Estimates for a full year with the same pay each month, no Professional Tax and no other income. Payroll
+          rounding can differ by a few rupees.
+        </p>
       </footer>
     </div>
   )

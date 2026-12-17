@@ -2,44 +2,76 @@
 
 Enter a **fixed annual CTC** and see the monthly salary split (Basic, HRA, Conveyance, Education, Other),
 the provident fund (employer and employee), the new-regime income tax and the **monthly take-home**.
-Small C# services, a React page, no database.
 
-## Run it
+It is a React page that works out everything **in the browser**, so it runs as plain static files with no server.
+The same rules also exist as small C# services, which the page can optionally use instead.
+
+## Use it online
+
+https://vasanthakumarkannathasan.github.io/SalaryCalculator/
+
+The page is published by GitHub Actions on every push to `main` that changes `web/`
+(see `.github/workflows/pages.yml`). One-time setup: in the repository, open **Settings, Pages** and set
+**Source** to **GitHub Actions**.
+
+Nothing you type leaves your browser.
+
+## Run the static page yourself
+
+```powershell
+cd web
+npm install
+npm test            # the calculation tests (Node's built-in test runner)
+npm run build       # writes the static page to web/dist
+```
+
+Open `web/dist` with any static file server, for example `python -m http.server --directory web/dist`.
+Needs Node.js 22.18 or newer.
+
+## Run it with the C# services (optional)
 
 ```powershell
 .\run-all.ps1
 ```
 
 Builds everything, starts the three services (one window each) and opens http://localhost:5000.
-Needs the .NET 9 SDK and Node.js. Close the service windows to stop the app.
-
-## How it fits together
+In this mode the page sends the CTC to the gateway instead of calculating in the browser.
+Needs the .NET 9 SDK and Node.js. Close the service windows to stop it.
 
 | Part | Port | What it does |
 |---|---|---|
-| `src/Gateway.Api` | 5000 | The only API the page calls (`POST /api/calculate`). Calls the two services below, works out the take-home, and serves the built page. |
+| `src/Gateway.Api` | 5000 | The only API the page calls (`POST /api/calculate`). Calls the two services below, works out the take-home, and serves the page. |
 | `src/Salary.Api` | 5001 | Fixed CTC to Basic, HRA, Conveyance, Education, Other and PF (`POST /api/structure`). |
 | `src/Tax.Api` | 5002 | New-regime income tax with the slab-by-slab working (`POST /api/tax`). |
-| `src/Contracts` | | Request/response records and the rounding rule shared by the services. |
-| `web` | | React + TypeScript page (plain CSS, no UI library). |
-| `tests` | | xUnit tests that run against the real rule files. |
+| `src/Contracts` | | Request and response records, and the rounding rule, shared by the services. |
 
 Each API has a `.http` file with ready-made requests and serves its OpenAPI document at `/openapi/v1.json` in Development.
 
-## Rules live in settings, not code
+## One calculation, two implementations
 
-- `src/Salary.Api/appsettings.json`, section `SalaryRules`: Basic = monthly total / 2.25 (4/9), HRA 60% and Conveyance 10% of Basic, Education 6,000, PF 12%, and the minimum and maximum CTC.
-- `src/Tax.Api/appsettings.json`, section `TaxRules`: new-regime slabs, standard deduction, rebate, surcharge and cess for FY 2026-27.
+| | Where | Used by |
+|---|---|---|
+| TypeScript | `web/src/calculation` | the static page |
+| C# | `src/Salary.Api`, `src/Tax.Api` | the services (API mode) |
 
-`web/src/components/HowItWorks.tsx` describes these rules in words. Update it when you change them.
+Both follow the same rules and use whole-number arithmetic, so they give identical results.
+They are tested against the same expected values. The rules are:
+
+- Salary: Basic is 4/9 of the monthly total, HRA 60% and Conveyance 10% of Basic, Education 6,000, PF 12%.
+  In `src/Salary.Api/appsettings.json` and `web/src/calculation/rules.ts`.
+- Tax: new-regime slabs, standard deduction, rebate, surcharge and cess for FY 2026-27.
+  In `src/Tax.Api/appsettings.json` and `web/src/calculation/rules.ts`.
+
+Change a rule in both places. `web/src/components/HowItWorks.tsx` describes the rules in words.
 
 ## Tests
 
 ```powershell
-dotnet test
+dotnet test              # the C# services
+cd web; npm test         # the TypeScript calculation
 ```
 
-## Move to a newer .NET
+## Move the C# services to a newer .NET
 
 Change one number in `Directory.Build.props`:
 
@@ -51,7 +83,8 @@ Install the matching SDK first. The target framework and the OpenAPI package ver
 
 ## Working on the page
 
-`npm run build` in `web/` writes the page into `src/Gateway.Api/wwwroot`, which the gateway serves.
+- `npm run build` makes the static page in `web/dist`.
+- `npm run build:api` makes the version that calls the gateway, and writes it into `src/Gateway.Api/wwwroot`.
 
 If the project folder's path contains `#` (for example `C# Practices`), Vite prints a warning about it, and two things follow:
 
