@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shared request/response records and the rounding rule. No dependencies. -->
+
+</Project>

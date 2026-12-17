@@ -1,0 +1,11 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Change this one number (9 -> 10) to move every project to a newer .NET. -->
+    <DotNetVersion>9</DotNetVersion>
+    <TargetFramework>net$(DotNetVersion).0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

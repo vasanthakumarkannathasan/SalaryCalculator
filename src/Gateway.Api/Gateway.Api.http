@@ -1,0 +1,39 @@
+@host = http://localhost:5000
+
+### Health check
+GET {{host}}/health
+
+### Fixed CTC 22,00,000: monthly take-home 1,39,584
+POST {{host}}/api/calculate
+Content-Type: application/json
+
+{
+  "fixedCtc": 2200000
+}
+
+### Fixed CTC 18,00,000: monthly take-home 1,17,560
+POST {{host}}/api/calculate
+Content-Type: application/json
+
+{
+  "fixedCtc": 1800000
+}
+
+### Too low: 400 with the message from the salary service
+POST {{host}}/api/calculate
+Content-Type: application/json
+
+{
+  "fixedCtc": 300000
+}
+
+### Missing amount: 400
+POST {{host}}/api/calculate
+Content-Type: application/json
+
+{
+  "fixedCtc": 0
+}
+
+### OpenAPI document (Development only)
+GET {{host}}/openapi/v1.json

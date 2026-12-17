@@ -1,0 +1,39 @@
+@host = http://localhost:5002
+
+### Health check
+GET {{host}}/health
+
+### Annual gross 20,37,612: tax in the 20% slab, monthly tax 16,685
+POST {{host}}/api/tax
+Content-Type: application/json
+
+{
+  "annualGrossSalary": 2037612
+}
+
+### Annual gross 12,75,000: taxable income exactly 12,00,000, so the 87A rebate makes the tax nil
+POST {{host}}/api/tax
+Content-Type: application/json
+
+{
+  "annualGrossSalary": 1275000
+}
+
+### Annual gross 51,75,000: surcharge with marginal relief
+POST {{host}}/api/tax
+Content-Type: application/json
+
+{
+  "annualGrossSalary": 5175000
+}
+
+### Negative amount: 400 with a validation message
+POST {{host}}/api/tax
+Content-Type: application/json
+
+{
+  "annualGrossSalary": -1
+}
+
+### OpenAPI document (Development only)
+GET {{host}}/openapi/v1.json

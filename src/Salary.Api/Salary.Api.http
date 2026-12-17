@@ -1,0 +1,31 @@
+@host = http://localhost:5001
+
+### Health check
+GET {{host}}/health
+
+### Fixed CTC 22,00,000: the structure used in the worked example
+POST {{host}}/api/structure
+Content-Type: application/json
+
+{
+  "fixedCtc": 2200000
+}
+
+### Fixed CTC 30,00,000: a monthly total of 2,50,000
+POST {{host}}/api/structure
+Content-Type: application/json
+
+{
+  "fixedCtc": 3000000
+}
+
+### Too low: 400 with a validation message
+POST {{host}}/api/structure
+Content-Type: application/json
+
+{
+  "fixedCtc": 300000
+}
+
+### OpenAPI document (Development only)
+GET {{host}}/openapi/v1.json
