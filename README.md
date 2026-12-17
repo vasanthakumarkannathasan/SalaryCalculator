@@ -53,7 +53,7 @@ Install the matching SDK first. The target framework and the OpenAPI package ver
 
 `npm run build` in `web/` writes the page into `src/Gateway.Api/wwwroot`, which the gateway serves.
 
-This folder's path contains `#` (`C# Practices`). Vite prints a warning about it, and two things follow:
+If the project folder's path contains `#` (for example `C# Practices`), Vite prints a warning about it, and two things follow:
 
-- `npm run dev` (the Vite dev server) does not work in a path containing `#`. Rebuild with `npm run build` instead, or move the project to a path without `#` (the dev server is already set up to proxy `/api` to the gateway).
+- `npm run dev` (the Vite dev server) does not work in such a path. Rebuild with `npm run build` instead, or use a path without `#` (the dev server is already set up to proxy `/api` to the gateway).
 - The build works as long as the page does not import asset files (images, SVG files) from `src`. Use inline SVG or put files in `web/public`.
